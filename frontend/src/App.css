@@ -1,0 +1,381 @@
+/* PawCare Global Layout */
+
+body {
+  background: #f8fafc;
+  color: #334155;
+}
+
+/* Main content */
+
+main,
+.page-content {
+  width: 100%;
+  padding: 24px;
+}
+
+/* Page headings */
+
+h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: #0f172a;
+}
+
+h2 {
+  font-size: 22px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #334155;
+}
+
+/* Cards */
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* Tables */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+th {
+  background: #f1f5f9;
+  color: #1e293b;
+  font-weight: 700;
+}
+
+td {
+  color: #334155;
+}
+
+tr:hover {
+  background: #f8fafc;
+}
+
+/* Forms */
+
+input,
+select,
+textarea {
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 10px 12px;
+  color: #1e293b;
+  background: #ffffff;
+  outline: none;
+  max-width: 100%;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* Buttons */
+
+button {
+  border-radius: 7px;
+  transition: background 0.2s ease;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Images */
+
+img {
+  max-width: 100%;
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+  main,
+  .page-content {
+    padding: 16px;
+  }
+
+  h1 {
+    font-size: 23px;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+/* =================================
+   PAWCARE AUTHENTICATION DESIGN
+================================= */
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 20px;
+    background: linear-gradient(135deg, #dbeafe, #eff6ff, #bfdbfe);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 40px;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 12px 35px rgba(30, 64, 175, 0.12);
+    border: 1px solid #e2e8f0;
+}
+
+.auth-brand {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-logo {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    background: #dbeafe;
+    border-radius: 18px;
+    font-size: 32px;
+}
+
+.auth-brand h1 {
+    color: #1d4ed8;
+    font-size: 32px;
+    margin: 0;
+    font-weight: 800;
+}
+
+.auth-brand p {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.auth-heading {
+    margin-bottom: 25px;
+}
+
+.auth-heading h2 {
+    color: #0f172a;
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.auth-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.auth-form-group {
+    margin-bottom: 20px;
+}
+
+.auth-form-group label {
+    display: block;
+    color: #334155;
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.auth-form-group input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 15px;
+}
+
+.auth-form-group input:focus {
+    border-color: #2563eb;
+    background: #ffffff;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.auth-form-group input::placeholder {
+    color: #94a3b8;
+}
+
+.auth-submit {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 9px;
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 16px;
+    margin-top: 8px;
+    transition: background 0.2s ease;
+}
+
+.auth-submit:hover {
+    background: #1d4ed8;
+}
+
+.auth-submit:disabled {
+    background: #93c5fd;
+    cursor: not-allowed;
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.auth-footer a {
+    color: #2563eb;
+    font-weight: 700;
+}
+
+.error-message {
+    padding: 12px;
+    margin-bottom: 20px;
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 28px 22px;
+    }
+}
+/* SIDEBAR NAVIGATION */
+
+.sidebar {
+    width: 250px;
+    min-width: 250px;
+    background: #243447;
+    color: #ffffff;
+    padding: 25px 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-brand {
+    text-align: center;
+    margin-bottom: 35px;
+    color: #ffffff;
+    font-size: 26px;
+    font-weight: 800;
+}
+    
+
+.sidebar-label {
+    color: #aab7c4;
+    padding-left: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    border-radius: 9px;
+    color: #e2e8f0;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.sidebar-link:hover {
+    background: #344b63;
+    color: #ffffff;
+    text-decoration: none;
+    transform: translateX(3px);
+}
+
+.sidebar-link.active {
+    background: #3498db;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.sidebar-user {
+    margin-top: auto;
+    padding: 12px;
+    color: #ffffff;
+}
+
+.sidebar-user p {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.sidebar-user p {
+    color: #ffffff;
+}
+
+.sidebar-logout {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 8px;
+    background: #e74c3c;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.sidebar-logout:hover {
+    background: #c0392b;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 210px;
+        min-width: 210px;
+        padding: 20px 10px;
+    }
+
+    .sidebar-link {
+        font-size: 13px;
+        padding: 11px 9px;
+    }
+}

@@ -1,4 +1,4 @@
-# PawCare – Pet Grooming Appointment and Customer Service Platform
+# PawCare â€“ Pet Grooming Appointment and Customer Service Platform
 
 ## Project Description
 
@@ -7,8 +7,6 @@ PawCare is a web-based pet grooming appointment and customer service platform th
 Administrators can manage customers, pets, services, groomers, appointments, inquiries, feedback, and grooming records.
 
 ## Group Members
-
-- Alwin
 - Alih-Sheyvee A.
 - Diputado, Juriel G.
 - Encabo, Kim Irish A.
@@ -48,6 +46,6 @@ Administrators can manage customers, pets, services, groomers, appointments, inq
 
 ## Project Structure
 
-- backend/ – Laravel REST API
-- frontend/ – React.js application
+- backend/ â€“ Laravel REST API
+- frontend/ â€“ React.js application
 

@@ -1,16 +1,37 @@
-import { useEffect, useState } from 'react'
+
+import { useCallback, useEffect, useState } from 'react'
 import api from '../../api/axios'
+import PageHeader from '../../components/PageHeader'
+import StatusBadge from '../../components/StatusBadge'
+import AlertBanner from '../../components/AlertBanner'
+import LoadingState from '../../components/LoadingState'
+import EmptyState from '../../components/EmptyState'
+import { MessageIcon } from '../../components/Icons'
+
+const inquirySubjects = [
+    'Appointment Cancellation',
+    'Appointment Rescheduling',
+    'Appointment Status Follow-up',
+    'Groomer Request',
+    'Pet Special Needs',
+    'Grooming Service Question',
+    'Grooming Schedule Inquiry',
+    'Technical Problem / Bug Report',
+    'Payment Concern',
+    'Other Concern',
+]
 
 function Inquiries() {
     const [inquiries, setInquiries] = useState([])
     const [subject, setSubject] = useState('')
+    const [customSubject, setCustomSubject] = useState('')
     const [message, setMessage] = useState('')
     const [loading, setLoading] = useState(true)
     const [submitting, setSubmitting] = useState(false)
     const [error, setError] = useState('')
     const [success, setSuccess] = useState('')
 
-    const fetchInquiries = async () => {
+    const fetchInquiries = useCallback(async () => {
         try {
             const response = await api.get('/inquiries')
             setInquiries(response.data.inquiries || [])
@@ -19,23 +40,49 @@ function Inquiries() {
         } finally {
             setLoading(false)
         }
-    }
+    }, [])
 
     useEffect(() => {
         fetchInquiries()
-    }, [])
+    }, [fetchInquiries])
 
     const handleSubmit = async (e) => {
         e.preventDefault()
         setError('')
         setSuccess('')
+
+        const finalSubject = subject === 'Other Concern'
+            ? customSubject.trim()
+            : subject
+
+        if (!subject) {
+            setError('Please select an inquiry subject.')
+            return
+        }
+
+        if (subject === 'Other Concern' && !finalSubject) {
+            setError('Please specify your inquiry subject.')
+            return
+        }
+
+        if (!message.trim()) {
+            setError('Please enter your message.')
+            return
+        }
+
         setSubmitting(true)
 
         try {
-            await api.post('/inquiries', { subject, message })
+            await api.post('/inquiries', {
+                subject: finalSubject,
+                message: message.trim(),
+            })
+
             setSubject('')
+            setCustomSubject('')
             setMessage('')
             setSuccess('Your inquiry was submitted successfully!')
+
             await fetchInquiries()
         } catch (err) {
             setError(err.response?.data?.message || 'Failed to submit inquiry.')
@@ -44,179 +91,169 @@ function Inquiries() {
         }
     }
 
-    const getStatusStyle = (status) => {
-        if (status === 'answered') {
-            return {
-                background: '#dcfce7',
-                color: '#15803d',
-            }
-        }
-
-        return {
-            background: '#fef3c7',
-            color: '#b45309',
-        }
-    }
-
     return (
-        <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-
-            {/* Page Header */}
-            <div style={{ marginBottom: '30px' }}>
-                <h1 style={{ color: '#243447', marginBottom: '8px' }}>
-                    💬 Customer Inquiries
-                </h1>
-                <p style={{ color: '#64748b', margin: 0 }}>
-                    Send questions or concerns to the PawCare admin.
-                </p>
-            </div>
+        <div className="pc-page" style={{ maxWidth: '1100px' }}>
+            <PageHeader
+                eyebrow="Support"
+                title="Customer Inquiries"
+                subtitle="Send questions or concerns to the PawCare admin."
+            />
 
             {/* Inquiry Form */}
-            <div style={{
-                background: 'white',
-                padding: '25px',
-                borderRadius: '12px',
-                boxShadow: '0 2px 10px rgba(0,0,0,0.06)',
-                marginBottom: '30px',
-            }}>
-                <h2 style={{ color: '#243447', marginTop: 0 }}>
-                    ✉️ Send an Inquiry
-                </h2>
+            <section className="pc-card">
+                <div className="pc-card-header">
+                    <div>
+                        <h2 className="pc-card-title">Send an Inquiry</h2>
+                        <p className="pc-card-subtitle">
+                            Select the subject that best describes your concern.
+                            This helps the admin understand and organize your inquiry.
+                        </p>
+                    </div>
+                </div>
 
-                <form onSubmit={handleSubmit}>
-
-                    <div style={{ marginBottom: '18px' }}>
-                        <label style={{
-                            display: 'block',
-                            fontWeight: '600',
-                            marginBottom: '8px',
-                        }}>
-                            Subject
+                <form
+                    onSubmit={handleSubmit}
+                    style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '16px',
+                    }}
+                >
+                    <div className="pc-form-group">
+                        <label className="pc-label" htmlFor="inq-subject">
+                            Subject <span style={{ color: '#dc2626' }}>*</span>
                         </label>
 
-                        <input
-                            type="text"
+                        <select
+                            id="inq-subject"
+                            className="pc-input"
                             value={subject}
-                            onChange={(e) => setSubject(e.target.value)}
-                            placeholder="Enter your inquiry subject"
-                            required
-                            maxLength={255}
-                            style={{
-                                width: '100%',
-                                padding: '12px',
-                                border: '1px solid #cbd5e1',
-                                borderRadius: '8px',
-                                boxSizing: 'border-box',
-                                fontSize: '14px',
+                            onChange={(e) => {
+                                setSubject(e.target.value)
+                                setCustomSubject('')
                             }}
-                        />
+                            required
+                        >
+                            <option value="">Select your inquiry subject</option>
+                            {inquirySubjects.map((item) => (
+                                <option key={item} value={item}>
+                                    {item}
+                                </option>
+                            ))}
+                        </select>
                     </div>
 
-                    <div style={{ marginBottom: '20px' }}>
-                        <label style={{
-                            display: 'block',
-                            fontWeight: '600',
-                            marginBottom: '8px',
-                        }}>
-                            Message
+                    {subject === 'Other Concern' && (
+                        <div className="pc-form-group">
+                            <label className="pc-label" htmlFor="inq-custom-subject">
+                                Specify Your Subject
+                                <span style={{ color: '#dc2626' }}> *</span>
+                            </label>
+
+                            <input
+                                id="inq-custom-subject"
+                                className="pc-input"
+                                type="text"
+                                value={customSubject}
+                                onChange={(e) => setCustomSubject(e.target.value)}
+                                placeholder="Enter a clear subject for your concern"
+                                maxLength={255}
+                                required
+                            />
+                        </div>
+                    )}
+
+                    <div className="pc-form-group">
+                        <label className="pc-label" htmlFor="inq-message">
+                            Message <span style={{ color: '#dc2626' }}>*</span>
                         </label>
 
                         <textarea
+                            id="inq-message"
+                            className="pc-textarea"
                             value={message}
                             onChange={(e) => setMessage(e.target.value)}
-                            placeholder="Write your question or concern here..."
+                            placeholder="Explain your question or concern clearly..."
                             required
-                            rows="5"
-                            style={{
-                                width: '100%',
-                                padding: '12px',
-                                border: '1px solid #cbd5e1',
-                                borderRadius: '8px',
-                                boxSizing: 'border-box',
-                                fontSize: '14px',
-                                resize: 'vertical',
-                            }}
+                            minLength={5}
+                            rows={5}
+                            style={{ resize: 'vertical' }}
                         />
+                        <small style={{ color: 'var(--pc-text-muted)' }}>
+                            Please provide enough details so the admin can assist you.
+                        </small>
                     </div>
 
-                    <button
-                        type="submit"
-                        disabled={submitting}
-                        style={{
-                            background: submitting ? '#94a3b8' : '#3498db',
-                            color: 'white',
-                            padding: '12px 25px',
-                            border: 'none',
-                            borderRadius: '8px',
-                            fontWeight: '600',
-                            cursor: submitting ? 'not-allowed' : 'pointer',
-                        }}
-                    >
-                        {submitting ? 'Sending...' : '📨 Send Inquiry'}
-                    </button>
-
+                    <div>
+                        <button
+                            type="submit"
+                            disabled={submitting}
+                            className="pc-btn pc-btn-forest"
+                        >
+                            <MessageIcon size={16} />
+                            <span>
+                                {submitting ? 'Sending...' : 'Send Inquiry'}
+                            </span>
+                        </button>
+                    </div>
                 </form>
 
                 {success && (
-                    <p style={{
-                        color: '#15803d',
-                        background: '#dcfce7',
-                        padding: '12px',
-                        borderRadius: '8px',
-                        marginTop: '15px',
-                    }}>
-                        ✅ {success}
-                    </p>
+                    <div style={{ marginTop: '16px' }}>
+                        <AlertBanner
+                            variant="success"
+                            onClose={() => setSuccess('')}
+                        >
+                            {success}
+                        </AlertBanner>
+                    </div>
                 )}
 
                 {error && (
-                    <p style={{
-                        color: '#b91c1c',
-                        background: '#fee2e2',
-                        padding: '12px',
-                        borderRadius: '8px',
-                        marginTop: '15px',
-                    }}>
-                        ⚠️ {error}
-                    </p>
+                    <div style={{ marginTop: '16px' }}>
+                        <AlertBanner
+                            variant="error"
+                            onClose={() => setError('')}
+                        >
+                            {error}
+                        </AlertBanner>
+                    </div>
                 )}
-            </div>
+            </section>
 
             {/* My Inquiries */}
-            <div style={{
-                background: 'white',
-                padding: '25px',
-                borderRadius: '12px',
-                boxShadow: '0 2px 10px rgba(0,0,0,0.06)',
-            }}>
-                <h2 style={{ color: '#243447', marginTop: 0 }}>
-                    📋 My Inquiries
-                </h2>
+            <section className="pc-card">
+                <div className="pc-card-header">
+                    <div>
+                        <h2 className="pc-card-title">My Inquiries</h2>
+                        <p className="pc-card-subtitle">
+                            Track responses from the PawCare admin team.
+                        </p>
+                    </div>
+                </div>
 
                 {loading ? (
-                    <p style={{ color: '#64748b' }}>Loading inquiries...</p>
+                    <LoadingState message="Loading inquiries..." />
                 ) : inquiries.length === 0 ? (
-                    <div style={{
-                        textAlign: 'center',
-                        padding: '40px 10px',
-                        color: '#64748b',
-                    }}>
-                        <h3>📭 No Inquiries Yet</h3>
-                        <p>You haven't submitted any inquiries yet.</p>
-                    </div>
+                    <EmptyState
+                        icon={<MessageIcon size={24} />}
+                        title="No Inquiries Yet"
+                        description="You haven't submitted any inquiries yet."
+                    />
                 ) : (
                     <div style={{
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: '18px',
+                        gap: '16px',
                     }}>
                         {inquiries.map((inquiry) => (
-                            <div
+                            <article
                                 key={inquiry.id}
                                 style={{
-                                    border: '1px solid #e2e8f0',
-                                    borderRadius: '10px',
-                                    padding: '20px',
+                                    border: '1px solid var(--pc-border)',
+                                    borderRadius: 'var(--pc-radius-md)',
+                                    padding: '18px 20px',
+                                    background: 'var(--pc-bg)',
                                 }}
                             >
                                 <div style={{
@@ -228,71 +265,81 @@ function Inquiries() {
                                     marginBottom: '12px',
                                 }}>
                                     <h3 style={{
-                                        color: '#243447',
                                         margin: 0,
+                                        fontSize: '16.5px',
+                                        color: 'var(--pc-text)',
                                     }}>
                                         {inquiry.subject}
                                     </h3>
 
-                                    <span style={{
-                                        ...getStatusStyle(inquiry.status),
-                                        padding: '6px 14px',
-                                        borderRadius: '20px',
-                                        fontSize: '12px',
-                                        fontWeight: '700',
-                                        textTransform: 'capitalize',
-                                    }}>
-                                        {inquiry.status}
-                                    </span>
+                                    <StatusBadge status={inquiry.status} />
                                 </div>
 
-                                <p style={{
-                                    color: '#64748b',
-                                    fontSize: '13px',
-                                    fontWeight: '600',
-                                }}>
-                                    Your Message
-                                </p>
+                                <div style={{ marginBottom: '14px' }}>
+                                    <span style={{
+                                        display: 'block',
+                                        color: 'var(--pc-text-muted)',
+                                        fontSize: '11.5px',
+                                        fontWeight: 700,
+                                        textTransform: 'uppercase',
+                                        letterSpacing: '0.04em',
+                                        marginBottom: '4px',
+                                    }}>
+                                        Your Message
+                                    </span>
 
-                                <p style={{
-                                    color: '#334155',
-                                    lineHeight: '1.6',
-                                    marginTop: '5px',
-                                }}>
-                                    {inquiry.message}
-                                </p>
+                                    <p style={{
+                                        color: 'var(--pc-text-secondary)',
+                                        lineHeight: 1.6,
+                                        margin: 0,
+                                        fontSize: '14px',
+                                        overflowWrap: 'anywhere',
+                                    }}>
+                                        {inquiry.message}
+                                    </p>
+                                </div>
 
                                 <div style={{
-                                    background: '#f1f5f9',
-                                    padding: '15px',
-                                    borderRadius: '8px',
-                                    marginTop: '15px',
+                                    background: inquiry.admin_reply
+                                        ? 'var(--pc-sage-soft)'
+                                        : 'var(--pc-cream)',
+                                    border: `1px solid ${
+                                        inquiry.admin_reply
+                                            ? 'var(--pc-sage-border)'
+                                            : 'var(--pc-border)'
+                                    }`,
+                                    padding: '14px 16px',
+                                    borderRadius: 'var(--pc-radius-sm)',
                                 }}>
-                                    <p style={{
-                                        color: '#243447',
-                                        fontWeight: '700',
-                                        marginTop: 0,
-                                        marginBottom: '8px',
+                                    <strong style={{
+                                        display: 'block',
+                                        color: inquiry.admin_reply
+                                            ? 'var(--pc-forest)'
+                                            : 'var(--pc-text)',
+                                        fontSize: '13px',
+                                        marginBottom: '6px',
                                     }}>
-                                        💬 Admin Reply
-                                    </p>
+                                        Admin Reply
+                                    </strong>
 
                                     <p style={{
                                         color: inquiry.admin_reply
-                                            ? '#334155'
-                                            : '#94a3b8',
+                                            ? 'var(--pc-text)'
+                                            : 'var(--pc-text-muted)',
                                         margin: 0,
-                                        lineHeight: '1.6',
+                                        lineHeight: 1.55,
+                                        fontSize: '13.5px',
+                                        overflowWrap: 'anywhere',
                                     }}>
-                                        {inquiry.admin_reply || 'No reply yet. Please wait for the admin to respond.'}
+                                        {inquiry.admin_reply ||
+                                            'No reply yet. Please wait for the admin to respond.'}
                                     </p>
                                 </div>
-                            </div>
+                            </article>
                         ))}
                     </div>
                 )}
-            </div>
-
+            </section>
         </div>
     )
 }

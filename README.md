@@ -49,3 +49,7 @@ Administrators can manage customers, pets, services, groomers, appointments, inq
 - backend/ – Laravel REST API
 - frontend/ – React.js application
 
+
+## Localhost presentation setup
+
+For installation steps, demo login credentials, sample data, and safe database reset instructions, see [LOCALHOST_SETUP.md](LOCALHOST_SETUP.md).

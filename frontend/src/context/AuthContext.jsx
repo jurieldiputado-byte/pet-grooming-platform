@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useState } from 'react'
 import api from '../api/axios'
 
@@ -6,10 +7,28 @@ const AuthContext = createContext()
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(() => {
         const savedUser = localStorage.getItem('auth_user')
-        return savedUser ? JSON.parse(savedUser) : null
+
+        try {
+            return savedUser ? JSON.parse(savedUser) : null
+        } catch {
+            localStorage.removeItem('auth_user')
+            return null
+        }
     })
 
     const [loading, setLoading] = useState(false)
+
+    // Update the logged-in user's information everywhere in the application.
+    const updateUser = (updatedUser) => {
+        if (!updatedUser) return
+
+        setUser(updatedUser)
+
+        localStorage.setItem(
+            'auth_user',
+            JSON.stringify(updatedUser)
+        )
+    }
 
     const login = async (email, password) => {
         setLoading(true)
@@ -23,9 +42,7 @@ export function AuthProvider({ children }) {
             const { user, token } = response.data
 
             localStorage.setItem('auth_token', token)
-            localStorage.setItem('auth_user', JSON.stringify(user))
-
-            setUser(user)
+            updateUser(user)
 
             return user
         } finally {
@@ -33,7 +50,13 @@ export function AuthProvider({ children }) {
         }
     }
 
-    const register = async (name, email, password, password_confirmation) => {
+    const register = async (
+        name,
+        email,
+        password,
+        password_confirmation,
+        role
+    ) => {
         setLoading(true)
 
         try {
@@ -42,14 +65,19 @@ export function AuthProvider({ children }) {
                 email,
                 password,
                 password_confirmation,
+                role,
             })
 
+            // Groomer applications do not receive a login token.
+            if (role === 'groomer') {
+                return response.data
+            }
+
+            // Customers are logged in immediately.
             const { user, token } = response.data
 
             localStorage.setItem('auth_token', token)
-            localStorage.setItem('auth_user', JSON.stringify(user))
-
-            setUser(user)
+            updateUser(user)
 
             return user
         } finally {
@@ -69,7 +97,14 @@ export function AuthProvider({ children }) {
 
     return (
         <AuthContext.Provider
-            value={{ user, login, register, logout, loading }}
+            value={{
+                user,
+                login,
+                register,
+                logout,
+                loading,
+                updateUser,
+            }}
         >
             {children}
         </AuthContext.Provider>

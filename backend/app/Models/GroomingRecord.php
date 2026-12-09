@@ -14,6 +14,8 @@ class GroomingRecord extends Model
         'services_performed',
         'notes',
         'grooming_date',
+        'before_photo',
+        'after_photo',
     ];
 
     protected function casts(): array

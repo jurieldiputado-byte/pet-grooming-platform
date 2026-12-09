@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Availability extends Model
 {
     protected $fillable = [
-        'groomer_id',
+        'groomer_profile_id',
         'day_of_week',
         'start_time',
         'end_time',
@@ -25,6 +25,6 @@ class Availability extends Model
 
     public function groomer(): BelongsTo
     {
-        return $this->belongsTo(GroomerProfile::class, 'groomer_id');
+        return $this->belongsTo(GroomerProfile::class, 'groomer_profile_id');
     }
 }

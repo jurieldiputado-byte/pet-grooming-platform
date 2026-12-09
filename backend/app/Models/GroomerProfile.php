@@ -14,6 +14,7 @@ class GroomerProfile extends Model
         'specialization',
         'bio',
         'is_available',
+        'application_status',
     ];
 
     protected function casts(): array
@@ -30,6 +31,6 @@ class GroomerProfile extends Model
 
     public function availabilities(): HasMany
     {
-        return $this->hasMany(Availability::class, 'groomer_id');
+        return $this->hasMany(Availability::class, 'groomer_profile_id');
     }
 }

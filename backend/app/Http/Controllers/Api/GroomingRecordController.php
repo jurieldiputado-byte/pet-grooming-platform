@@ -6,11 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\GroomingRecord;
 use App\Models\Appointment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class GroomingRecordController extends Controller
 {
     // View grooming records
-
     public function index(Request $request)
     {
         $user = $request->user();
@@ -36,18 +37,21 @@ class GroomingRecordController extends Controller
         ]);
     }
 
-    // Create a grooming record
+    // Create a grooming record with optional before-and-after photos
     public function store(Request $request)
     {
         $validated = $request->validate([
             'appointment_id' => 'required|exists:appointments,id',
             'services_performed' => 'nullable|string',
             'notes' => 'nullable|string',
+            'before_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'after_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
-        $appointment = Appointment::with('service')->findOrFail(
-            $validated['appointment_id']
-        );
+        $appointment = Appointment::with([
+            'service',
+            'groomerProfile'
+        ])->findOrFail($validated['appointment_id']);
 
         $user = $request->user();
 
@@ -74,20 +78,60 @@ class GroomingRecordController extends Controller
             ], 409);
         }
 
-        $record = GroomingRecord::create([
-            'appointment_id' => $appointment->id,
-            'pet_id' => $appointment->pet_id,
-            'groomer_profile_id' => $appointment->groomer_profile_id,
-            'services_performed' => $validated['services_performed']
-                ?? $appointment->service->name,
-            'notes' => $validated['notes'] ?? null,
-            'grooming_date' => $appointment->appointment_date,
-        ]);
+        $uploadedFiles = [];
 
-        return response()->json([
-            'message' => 'Grooming record created successfully!',
-            'grooming_record' => $record
-        ], 201);
+        try {
+            DB::beginTransaction();
+
+            $beforePhoto = null;
+            $afterPhoto = null;
+
+            if ($request->hasFile('before_photo')) {
+                $beforePhoto = $request->file('before_photo')
+                    ->store('grooming-records/before', 'public');
+
+                $uploadedFiles[] = $beforePhoto;
+            }
+
+            if ($request->hasFile('after_photo')) {
+                $afterPhoto = $request->file('after_photo')
+                    ->store('grooming-records/after', 'public');
+
+                $uploadedFiles[] = $afterPhoto;
+            }
+
+            $record = GroomingRecord::create([
+                'appointment_id' => $appointment->id,
+                'pet_id' => $appointment->pet_id,
+                'groomer_profile_id' => $appointment->groomer_profile_id,
+                'services_performed' => $validated['services_performed']
+                    ?? $appointment->service->name,
+                'notes' => $validated['notes'] ?? null,
+                'grooming_date' => $appointment->appointment_date,
+                'before_photo' => $beforePhoto,
+                'after_photo' => $afterPhoto,
+            ]);
+
+            DB::commit();
+
+            return response()->json([
+                'message' => 'Grooming record created successfully!',
+                'grooming_record' => $record->load([
+                    'appointment.user',
+                    'pet',
+                    'groomerProfile.user'
+                ])
+            ], 201);
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            foreach ($uploadedFiles as $file) {
+                Storage::disk('public')->delete($file);
+            }
+
+            throw $e;
+        }
     }
 
     // View one grooming record
@@ -120,7 +164,7 @@ class GroomingRecordController extends Controller
         ]);
     }
 
-    // Update a grooming record
+    // Update a grooming record and optionally replace photos
     public function update(Request $request, $id)
     {
         $record = GroomingRecord::findOrFail($id);
@@ -140,13 +184,93 @@ class GroomingRecordController extends Controller
         $validated = $request->validate([
             'services_performed' => 'sometimes|nullable|string',
             'notes' => 'sometimes|nullable|string',
+            'before_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'after_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'remove_before_photo' => 'sometimes|boolean',
+            'remove_after_photo' => 'sometimes|boolean',
         ]);
 
-        $record->update($validated);
+        $uploadedFiles = [];
+        $oldFiles = [];
 
-        return response()->json([
-            'message' => 'Grooming record updated successfully!',
-            'grooming_record' => $record
-        ]);
+        try {
+            DB::beginTransaction();
+
+            $updates = [];
+
+            if (array_key_exists('services_performed', $validated)) {
+                $updates['services_performed'] = $validated['services_performed'];
+            }
+
+            if (array_key_exists('notes', $validated)) {
+                $updates['notes'] = $validated['notes'];
+            }
+
+            if ($request->hasFile('before_photo')) {
+                $newPhoto = $request->file('before_photo')
+                    ->store('grooming-records/before', 'public');
+
+                $uploadedFiles[] = $newPhoto;
+
+                if ($record->before_photo) {
+                    $oldFiles[] = $record->before_photo;
+                }
+
+                $updates['before_photo'] = $newPhoto;
+
+            } elseif ($request->boolean('remove_before_photo')) {
+                if ($record->before_photo) {
+                    $oldFiles[] = $record->before_photo;
+                }
+
+                $updates['before_photo'] = null;
+            }
+
+            if ($request->hasFile('after_photo')) {
+                $newPhoto = $request->file('after_photo')
+                    ->store('grooming-records/after', 'public');
+
+                $uploadedFiles[] = $newPhoto;
+
+                if ($record->after_photo) {
+                    $oldFiles[] = $record->after_photo;
+                }
+
+                $updates['after_photo'] = $newPhoto;
+
+            } elseif ($request->boolean('remove_after_photo')) {
+                if ($record->after_photo) {
+                    $oldFiles[] = $record->after_photo;
+                }
+
+                $updates['after_photo'] = null;
+            }
+
+            $record->update($updates);
+
+            DB::commit();
+
+            foreach ($oldFiles as $file) {
+                Storage::disk('public')->delete($file);
+            }
+
+            return response()->json([
+                'message' => 'Grooming record updated successfully!',
+                'grooming_record' => $record->fresh()->load([
+                    'appointment.user',
+                    'pet',
+                    'groomerProfile.user'
+                ])
+            ]);
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            foreach ($uploadedFiles as $file) {
+                Storage::disk('public')->delete($file);
+            }
+
+            throw $e;
+        }
     }
 }

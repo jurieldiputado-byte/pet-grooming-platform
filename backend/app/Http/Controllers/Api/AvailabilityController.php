@@ -29,7 +29,7 @@ class AvailabilityController extends Controller
         }
 
         $validated = $request->validate([
-            'groomer_id' => 'required|exists:groomer_profiles,id',
+            'groomer_profile_id' => 'required|exists:groomer_profiles,id',
             'day_of_week' => 'required|integer|between:0,6',
             'start_time' => 'required|date_format:H:i',
             'end_time' => 'required|date_format:H:i|after:start_time',

@@ -8,35 +8,23 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('feedback', function (Blueprint $table) {
-            $table->unsignedBigInteger('user_id')->nullable();
-            $table->unsignedBigInteger('appointment_id')->nullable();
-            $table->unsignedTinyInteger('rating');
-            $table->text('comment')->nullable();
-
-            $table->foreign('user_id')
-                ->references('id')
-                ->on('users')
-                ->nullOnDelete();
-
-            $table->foreign('appointment_id')
-                ->references('id')
-                ->on('appointments')
-                ->nullOnDelete();
+            if (!Schema::hasColumn('feedback', 'user_id')) {
+                $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            }
+            if (!Schema::hasColumn('feedback', 'appointment_id')) {
+                $table->foreignId('appointment_id')->nullable()->constrained()->nullOnDelete();
+            }
+            if (!Schema::hasColumn('feedback', 'rating')) {
+                $table->unsignedTinyInteger('rating')->default(5);
+            }
+            if (!Schema::hasColumn('feedback', 'comment')) {
+                $table->text('comment')->nullable();
+            }
         });
     }
 
     public function down(): void
     {
-        Schema::table('feedback', function (Blueprint $table) {
-            $table->dropForeign(['user_id']);
-            $table->dropForeign(['appointment_id']);
-
-            $table->dropColumn([
-                'user_id',
-                'appointment_id',
-                'rating',
-                'comment',
-            ]);
-        });
+        // Intentionally non-destructive for existing presentation data.
     }
 };

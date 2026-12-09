@@ -10,7 +10,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role'])]
+#[Fillable([
+    'name',
+    'email',
+    'password',
+    'role',
+    'phone',
+    'profile_picture',
+])]
 #[Hidden(['password', 'remember_token'])]
 
 class User extends Authenticatable
@@ -20,8 +27,8 @@ class User extends Authenticatable
     public function pets()
     {
         return $this->hasMany(\App\Models\Pet::class);
-
     }
+
     public function appointments()
     {
         return $this->hasMany(\App\Models\Appointment::class);

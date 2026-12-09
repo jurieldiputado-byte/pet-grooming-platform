@@ -12,7 +12,6 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('appointment_id')
-                ->unique()
                 ->constrained()
                 ->cascadeOnDelete();
 

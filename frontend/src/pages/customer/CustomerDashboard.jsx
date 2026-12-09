@@ -1,5 +1,21 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import api from '../../api/axios'
+import StatCard from '../../components/StatCard'
+import StatusBadge from '../../components/StatusBadge'
+import LoadingState from '../../components/LoadingState'
+import EmptyState from '../../components/EmptyState'
+import AlertBanner from '../../components/AlertBanner'
+import {
+    ArrowRightIcon,
+    CalendarIcon,
+    ClockIcon,
+    HeartIcon,
+    PawIcon,
+    PlusIcon,
+    ScissorsIcon,
+} from '../../components/Icons'
+
 function formatDate(date) {
     if (!date) return 'N/A'
 
@@ -32,6 +48,7 @@ function formatTime(time) {
         hour12: true
     })
 }
+
 function CustomerDashboard() {
     const [pets, setPets] = useState([])
     const [appointments, setAppointments] = useState([])
@@ -51,8 +68,8 @@ function CustomerDashboard() {
                 setPets(petsRes.data.pets || [])
                 setAppointments(appointmentsRes.data.appointments || [])
                 setRecords(recordsRes.data.grooming_records || [])
-            } catch (err) {
-                setError('Unable to load dashboard information.')
+            } catch {
+                setError('Unable to load dashboard information. Please try again.')
             } finally {
                 setLoading(false)
             }
@@ -69,105 +86,268 @@ function CustomerDashboard() {
     )
 
     if (loading) {
-        return <div style={{ padding: '30px' }}>Loading dashboard...</div>
+        return (
+            <div className="pc-page">
+                <LoadingState message="Loading your PawCare dashboard..." />
+            </div>
+        )
     }
 
     if (error) {
-        return <div style={{ padding: '30px', color: 'red' }}>{error}</div>
+        return (
+            <div className="pc-page">
+                <AlertBanner variant="error">{error}</AlertBanner>
+            </div>
+        )
     }
 
+    const statistics = [
+        {
+            label: 'My Pets',
+            value: pets.length,
+            icon: <HeartIcon size={20} />,
+            tone: 'sage',
+            description: 'Registered pets',
+            to: '/customer/pets'
+        },
+        {
+            label: 'Total Appointments',
+            value: appointments.length,
+            icon: <CalendarIcon size={20} />,
+            tone: 'forest',
+            description: 'All your bookings',
+            to: '/customer/appointments'
+        },
+        {
+            label: 'Upcoming Appointments',
+            value: upcomingAppointments.length,
+            icon: <ClockIcon size={20} />,
+            tone: 'amber',
+            description: 'Active bookings',
+            to: '/customer/appointments'
+        },
+        {
+            label: 'Grooming Records',
+            value: records.length,
+            icon: <ScissorsIcon size={20} />,
+            tone: 'cream',
+            description: 'Completed grooming records',
+            to: '/customer/grooming-history'
+        }
+    ]
+
     return (
-        <div style={{ padding: '30px' }}>
-            <h1>Customer Dashboard</h1>
-            <p>Welcome to PawCare! Manage your pets and grooming appointments here.</p>
-            
+        <div className="pc-page">
 
-            <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+            {/* Welcome Hero */}
+            <section style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
                 gap: '20px',
-                marginTop: '25px'
+                background: 'linear-gradient(135deg, var(--pc-forest) 0%, var(--pc-sage) 100%)',
+                color: '#ffffff',
+                padding: 'clamp(22px, 4vw, 34px)',
+                borderRadius: 'var(--pc-radius-xl)',
+                boxShadow: 'var(--pc-shadow-md)',
             }}>
-                <div style={cardStyle}>
-                    <h3>My Pets</h3>
-                    <h2>{pets.length}</h2>
+                <div style={{ maxWidth: '620px' }}>
+                    <span style={{
+                        display: 'inline-block',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        letterSpacing: '0.1em',
+                        color: 'var(--pc-cream)',
+                        background: 'rgba(255, 255, 255, 0.14)',
+                        padding: '4px 10px',
+                        borderRadius: 'var(--pc-radius-pill)',
+                        marginBottom: '12px',
+                    }}>
+                        CUSTOMER PORTAL
+                    </span>
+
+                    <h1 style={{
+                        color: '#ffffff',
+                        fontSize: 'clamp(24px, 3vw, 30px)',
+                        margin: '0 0 8px',
+                    }}>
+                        Welcome to PawCare!
+                    </h1>
+
+                    <p style={{
+                        color: 'rgba(255, 255, 255, 0.88)',
+                        margin: 0,
+                        lineHeight: 1.6,
+                        fontSize: '14.5px',
+                    }}>
+                        Keep your pets happy, healthy, and well-groomed.
+                        Manage your pets and appointments in one place.
+                    </p>
                 </div>
 
-                <div style={cardStyle}>
-                    <h3>Total Appointments</h3>
-                    <h2>{appointments.length}</h2>
+                <div style={{
+                    width: '72px',
+                    height: '72px',
+                    borderRadius: '20px',
+                    background: 'rgba(255, 255, 255, 0.14)',
+                    border: '1px solid rgba(255, 255, 255, 0.22)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: 'var(--pc-cream)',
+                    flexShrink: 0,
+                }}>
+                    <PawIcon size={36} />
+                </div>
+            </section>
+
+            {/* Quick Actions */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                <Link to="/customer/book-appointment" className="pc-btn pc-btn-forest">
+                    <PlusIcon size={16} />
+                    <span>Book an Appointment</span>
+                </Link>
+
+                <Link to="/customer/pets" className="pc-btn pc-btn-secondary">
+                    <HeartIcon size={16} />
+                    <span>Manage My Pets</span>
+                </Link>
+
+                <Link to="/customer/grooming-history" className="pc-btn pc-btn-outline">
+                    <ScissorsIcon size={16} />
+                    <span>View Grooming History</span>
+                </Link>
+            </div>
+
+            {/* Dashboard Statistics */}
+            <section>
+                <h2 style={{ fontSize: '19px', margin: '0 0 14px' }}>Your Overview</h2>
+
+                <div className="pc-stats-grid">
+                    {statistics.map((item) => (
+                        <StatCard
+                            key={item.label}
+                            label={item.label}
+                            value={item.value}
+                            description={item.description}
+                            icon={item.icon}
+                            tone={item.tone}
+                            to={item.to}
+                        />
+                    ))}
+                </div>
+            </section>
+
+            {/* Upcoming Appointments */}
+            <section>
+                <div className="pc-card-header" style={{ marginBottom: '14px' }}>
+                    <div>
+                        <h2 className="pc-card-title" style={{ fontSize: '19px' }}>
+                            My Upcoming Appointments
+                        </h2>
+                        <p className="pc-card-subtitle">
+                            Check the schedule and status of your grooming bookings.
+                        </p>
+                    </div>
+
+                    <Link to="/customer/appointments" className="pc-btn pc-btn-soft pc-btn-sm">
+                        <span>View All</span>
+                        <ArrowRightIcon size={14} />
+                    </Link>
                 </div>
 
-                <div style={cardStyle}>
-                    <h3>Upcoming Appointments</h3>
-                    <h2>{upcomingAppointments.length}</h2>
-                </div>
+                {upcomingAppointments.length === 0 ? (
+                    <EmptyState
+                        icon={<CalendarIcon size={24} />}
+                        title="No Upcoming Appointments"
+                        description="You don't have any upcoming grooming appointments yet."
+                        action={(
+                            <Link to="/customer/book-appointment" className="pc-btn pc-btn-forest">
+                                <PlusIcon size={16} />
+                                <span>Book Your First Appointment</span>
+                            </Link>
+                        )}
+                    />
+                ) : (
+                    <div className="pc-table-card">
+                        <div className="pc-table-wrap">
+                            <table className="pc-table" style={{ minWidth: '620px' }}>
+                                <thead>
+                                    <tr>
+                                        <th>Pet</th>
+                                        <th>Service</th>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
 
-                <div style={cardStyle}>
-                    <h3>Grooming Records</h3>
-                    <h2>{records.length}</h2>
+                                <tbody>
+                                    {upcomingAppointments.map(appointment => (
+                                        <tr key={appointment.id}>
+                                            <td>
+                                                <strong>
+                                                    {appointment.pet?.name || 'N/A'}
+                                                </strong>
+                                            </td>
+
+                                            <td>
+                                                {appointment.service?.name || 'N/A'}
+                                            </td>
+
+                                            <td>
+                                                {formatDate(appointment.appointment_date)}
+                                            </td>
+
+                                            <td>
+                                                {formatTime(appointment.start_time)}
+                                            </td>
+
+                                            <td>
+                                                <StatusBadge status={appointment.status} />
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                )}
+            </section>
+
+            {/* Bottom Information */}
+            <div className="pc-card-cream" style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '16px',
+            }}>
+                <div style={{
+                    width: '44px',
+                    height: '44px',
+                    borderRadius: 'var(--pc-radius-md)',
+                    background: 'var(--pc-surface)',
+                    border: '1px solid var(--pc-border)',
+                    color: 'var(--pc-forest)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                }}>
+                    <HeartIcon size={22} />
+                </div>
+                <div>
+                    <h3 style={{ margin: '0 0 4px', fontSize: '15.5px' }}>
+                        Every Pet Deserves the Best Care!
+                    </h3>
+                    <p style={{ margin: 0, fontSize: '13.5px', color: 'var(--pc-text-secondary)' }}>
+                        Thank you for choosing PawCare for your pet grooming needs.
+                    </p>
                 </div>
             </div>
 
-            <h2 style={{ marginTop: '35px' }}>My Upcoming Appointments</h2>
-
-            {upcomingAppointments.length === 0 ? (
-                <p>You don't have any upcoming appointments.</p>
-            ) : (
-                <div style={{ overflowX: 'auto' }}>
-                    <table style={tableStyle}>
-                        <thead>
-                            <tr>
-                                <th style={thStyle}>Pet</th>
-                                <th style={thStyle}>Service</th>
-                                <th style={thStyle}>Date</th>
-                                <th style={thStyle}>Time</th>
-                                <th style={thStyle}>Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {upcomingAppointments.map(appointment => (
-                                <tr key={appointment.id}>
-                                    <td style={tdStyle}>{appointment.pet?.name || 'N/A'}</td>
-                                    <td style={tdStyle}>{appointment.service?.name || 'N/A'}</td>
-                                   <td style={tdStyle}>{formatDate(appointment.appointment_date)}</td>
-                                    <td style={tdStyle}>{formatTime(appointment.start_time)}</td>
-                                    <td style={tdStyle}>{appointment.status}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            )}
         </div>
     )
-}
-
-const cardStyle = {
-    background: '#ffffff',
-    padding: '20px',
-    borderRadius: '10px',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.08)'
-}
-
-const tableStyle = {
-    width: '100%',
-    borderCollapse: 'collapse',
-    marginTop: '15px',
-    background: '#ffffff'
-}
-
-const thStyle = {
-    padding: '12px',
-    textAlign: 'left',
-    background: '#f3f4f6',
-    borderBottom: '1px solid #ddd'
-}
-
-const tdStyle = {
-    padding: '12px',
-    borderBottom: '1px solid #ddd'
 }
 
 export default CustomerDashboard

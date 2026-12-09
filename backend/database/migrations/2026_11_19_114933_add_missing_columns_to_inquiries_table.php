@@ -8,30 +8,26 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('inquiries', function (Blueprint $table) {
-            $table->unsignedBigInteger('user_id')->nullable();
-            $table->string('subject');
-            $table->text('message');
-            $table->string('status')->default('pending');
-            $table->text('admin_reply')->nullable();
-
-            $table->foreign('user_id')
-                ->references('id')
-                ->on('users')
-                ->nullOnDelete();
+            if (!Schema::hasColumn('inquiries', 'user_id')) {
+                $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            }
+            if (!Schema::hasColumn('inquiries', 'subject')) {
+                $table->string('subject');
+            }
+            if (!Schema::hasColumn('inquiries', 'message')) {
+                $table->text('message');
+            }
+            if (!Schema::hasColumn('inquiries', 'status')) {
+                $table->string('status')->default('open');
+            }
+            if (!Schema::hasColumn('inquiries', 'admin_reply')) {
+                $table->text('admin_reply')->nullable();
+            }
         });
     }
 
     public function down(): void
     {
-        Schema::table('inquiries', function (Blueprint $table) {
-            $table->dropForeign(['user_id']);
-            $table->dropColumn([
-                'user_id',
-                'subject',
-                'message',
-                'status',
-                'admin_reply',
-            ]);
-        });
+        // Intentionally non-destructive for existing presentation data.
     }
 };

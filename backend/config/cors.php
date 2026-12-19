@@ -11,7 +11,7 @@ return [
         'http://127.0.0.1:5173',
         'http://localhost:5175',
         'http://127.0.0.1:5175',
-        'https://pawcare-frontend.onrender.com',
+        'https://pawcare-frontend-t3b7.onrender.com',
     ],
 
     'allowed_origins_patterns' => [],
@@ -25,3 +25,4 @@ return [
     'supports_credentials' => false,
 
 ];
+

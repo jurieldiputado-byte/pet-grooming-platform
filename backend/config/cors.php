@@ -1,4 +1,3 @@
-
 <?php
 
 return [
@@ -12,6 +11,7 @@ return [
         'http://127.0.0.1:5173',
         'http://localhost:5175',
         'http://127.0.0.1:5175',
+        'https://pawcare-frontend.onrender.com',
     ],
 
     'allowed_origins_patterns' => [],
